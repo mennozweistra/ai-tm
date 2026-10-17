@@ -1,0 +1,150 @@
+description = "Light lifecycle for fast iteration: a short conversation for Discovery with optional analysis steps done together, a one-task plan, work committed straight on main, a few minutes of quick QA, one technical review pass that only reports, then a deploy for the user's own functional review on production."
+ai_description = "Work the phases in order. Speed matters more than ceremony here: no worktree, no feature branch, no approval gates, no automatic fix loops, no looping reviews. Every review in this template runs once, presents its findings and stops; the user decides whether to fix, to run it again, or to skip it. Commit on main locally as you go. Pushing main deploys to production and always waits for the user's explicit go-ahead (a standing go-ahead recorded on the ticket counts). The user does the functional review himself on production. Documentation and architecture catch-up are not part of this template; they wait for a separate quality pass over the whole application."
+
+[[phases]]
+name = "Discovery"
+description = "A short conversation about what to build. The analysis steps after it are optional and done together with the user, one run each; the user often skips them."
+ai_description = "Start with the conversation task. Before running any optional task, ask the user in one line which of them to run (grill, devil's advocate, gap analysis, assumption analysis); set the ones he skips to skipped with tm_task_set. Run the chosen ones once each, in order, together with him: present the findings, do not repair requirements or loop on your own, and let him decide what changes. Do not start planning or implementation from inside this phase."
+order = 1
+max_attempts = 0
+
+[[phases.tasks]]
+name = "Talk it through and capture the requirements"
+description = "Talk through what to build. Requirements are written down briefly, as short statements on the ticket; no formal approval."
+ai_description = "Listen, reflect back, and capture each requirement as a short requirement entity via tm_requirement_add. Keep them few and plain. Do not start planning or implementation."
+actor = "human"
+max_attempts = 0
+order = 1
+
+[[phases.tasks]]
+name = "Grill session (optional)"
+description = "The AI asks questions, each with a recommended answer, to surface decisions and edge cases the conversation missed. Skipped when the user says skip."
+ai_description = "Only when the user wants it. Call tm_grill with the ticket id and follow the protocol it returns. If the user skips it, set this task to skipped."
+actor = "agent"
+max_attempts = 0
+order = 2
+model = "sonnet"
+
+[[phases.tasks]]
+name = "Devil's advocate review (optional)"
+description = "One pass that challenges the requirements: gaps, contradictions, alternative readings of scope. It presents the results; it changes nothing and does not loop. Skipped when the user says skip."
+ai_description = "Only when the user wants it. Run once, in a fresh sub-agent that reads the requirements itself via tm_requirement_list. List the gaps, contradictions and unconsidered alternatives, each with a short comparison and a recommendation. Present the findings to the user in the reply and store them as this task's result. Do not edit requirements and do not run a second pass; the user decides what changes and whether to run it again. If the user skips it, set this task to skipped."
+actor = "agent"
+max_attempts = 0
+order = 3
+model = "opus"
+
+[[phases.tasks]]
+name = "Gap analysis (optional)"
+description = "One pass that compares the requirements with what the application already does, and names what is missing or conflicts. Presents the results only. Skipped when the user says skip."
+ai_description = "Only when the user wants it. Run once. Read the requirements and the relevant code and docs; list what the requirements need that does not exist yet, what existing behaviour they would change, and what they leave unsaid. Present the list to the user and store it as this task's result. Change nothing. If the user skips it, set this task to skipped."
+actor = "agent"
+max_attempts = 0
+order = 4
+model = "sonnet"
+
+[[phases.tasks]]
+name = "Assumption analysis (optional)"
+description = "One pass that lists the assumptions behind the requirements and checks the ones the repository can settle. Assumptions only the user can settle are put to him. Skipped when the user says skip."
+ai_description = "Only when the user wants it. Run once. List every assumption the requirements depend on that the ticket does not state. Check the ones settled by code, docs or data, and say what you found. Put the ones only the user can settle to him as questions with a recommendation. Present the results and store them as this task's result. Do not repair requirements yourself and do not loop. If the user skips it, set this task to skipped."
+actor = "agent"
+max_attempts = 0
+order = 5
+model = "sonnet"
+
+[[phases]]
+name = "Planning"
+description = "Turn the requirements into a few small implementation tasks. One task, no review loop."
+ai_description = "Run the planning task once and stop. Do not proceed to Implementation until the plan is made."
+order = 2
+max_attempts = 0
+
+[[phases.tasks]]
+name = "Plan the implementation"
+description = "Read the requirements and the project's architecture document, then create a few small Implementation tasks, each naming the requirement it serves."
+ai_description = "Read the requirements and the project's architecture document under docs/ first; the plan must fit it. If it cannot, store an 'ask' question via tm_question_add (ticket id, this task's id as task, your model, a cold-reader question and your recommendation) instead of planning around it. Create the Implementation tasks with tm_task_add: a few, small, each with a clear name and a description naming its requirement. No documentation task and no tests-first rule; a test is written only when the logic carries a behavioural guarantee that matters. Set each task's model to the cheapest that does it well (haiku for mechanical, sonnet for most, opus only when truly needed). All work happens on main in the project's main checkout, with no worktree and no branch. Do not add Release tasks; the Release phase already holds them. Record the plan's shape in this task's result."
+actor = "agent"
+max_attempts = 0
+order = 1
+model = "sonnet"
+
+[[phases]]
+name = "Implementation"
+description = "Do the work, committed straight on main. The tasks here were created by Planning."
+ai_description = "Implement the tasks in order, each building exactly what its requirement asks. Work in the project's main checkout on main, no worktree and no branch. Commit locally after each task with the ticket number in the message; never push from this phase. Follow the architecture document; if it has no pattern for a situation, report the gap instead of inventing one. Small unforeseen choices: decide, continue, and record them in the task result. A large one (a public interface change, a constraint that breaks the plan): stop and return to the user. This phase is empty until Planning fills it."
+order = 3
+max_attempts = 0
+tasks = []
+
+[[phases]]
+name = "Quick QA"
+description = "Only checks that finish in a few minutes, self-fixing inline, plus a look at the change running."
+ai_description = "Run the tasks in order. The phase carries the retry budget (max_attempts = 2): fix a failure inline and re-run until clean or the budget is spent. Never lower a gate, weaken a test or add a suppression to get through. Anything whose only sound fix is a new requirement or an architecture change is not fixed here: report it to the user."
+order = 4
+max_attempts = 2
+
+[[phases.tasks]]
+name = "Fast checks"
+description = "Run the project's own quick checks: code style, static analysis and the test suite, whichever the project has and whichever finish within a few minutes."
+ai_description = "Use the project's documented quality gate (see CLAUDE.md or AGENTS.md) and run the parts that finish within a few minutes: typically the code-style fixer, static analysis and the tests. Leave out anything slow or that this light template does not need (architecture check, documentation check, pre-merge checklist, refactor suggestions, coverage). Skip a tool the project does not have. Fix failures inline and re-run. Record what ran and what was left out in this task's result."
+actor = "agent"
+max_attempts = 0
+order = 1
+model = "sonnet"
+
+[[phases.tasks]]
+name = "See the change run"
+description = "Run the application locally and exercise the changed pages or endpoints once, to confirm they work and nothing errors."
+ai_description = "Start the application with the project's run command, open the pages or call the endpoints this ticket changed, and confirm they respond without errors and show what the requirements describe. A real browser or a plain request is enough. Record what you exercised in this task's result. A failure is fixed inline within the phase budget."
+actor = "agent"
+max_attempts = 0
+order = 2
+model = "sonnet"
+
+[[phases]]
+name = "Technical review"
+description = "One technical review pass over the code of this ticket. It reports findings and stops."
+ai_description = "Run the review task once. Never fix anything here and never loop. Present the findings to the user; he decides which to fix, whether to run another pass, or to accept them."
+order = 5
+max_attempts = 0
+
+[[phases.tasks]]
+name = "Code review (one pass)"
+description = "A fresh-context review of the ticket's diff for correctness bugs, fit with the architecture, and over-engineering. Findings by severity; nothing is fixed."
+ai_description = "Run once, in a fresh sub-agent over the ticket's diff (the commits of this ticket on main). Read CLAUDE.md, AGENTS.md and the architecture document first. Look for correctness bugs, breaks of the documented architecture and needless complexity; skip style the QA tools already cover. Group the findings by severity and present them to the user with a recommendation for each; store them as this task's result. Do not fix anything and do not run a second pass unless the user asks. If the user skips the review, set this task to skipped."
+actor = "agent"
+max_attempts = 0
+order = 1
+model = "sonnet"
+
+[[phases]]
+name = "Release"
+description = "Deploy to production for the user's own functional review. If the review asks for changes, go back to Implementation with new tasks and release again."
+ai_description = "Pushing main deploys to production in this setup, so the push never happens without the user's explicit go-ahead; a standing go-ahead recorded on the ticket counts. After the push the user reviews the feature on production himself. Changes he asks for become new Implementation tasks, then QA and a new push."
+order = 6
+max_attempts = 0
+
+[[phases.tasks]]
+name = "Push main to deploy"
+description = "Push main to the remote, which deploys to production. Only after the user's explicit go-ahead."
+ai_description = "Check that the working tree is clean and main holds the ticket's commits, then push main to origin once the user has given the go-ahead (git push origin main). Report that the deploy has been triggered. Never push without that go-ahead."
+actor = "human"
+max_attempts = 0
+order = 1
+
+[[phases.tasks]]
+name = "Functional review on production"
+description = "The user opens the feature on production and confirms it does what was asked. This task is for the user."
+ai_description = "Do not mark this task done; it is the user's own check on production. If he asks for changes, add Implementation tasks for them and run the loop again."
+actor = "human"
+max_attempts = 0
+order = 2
+
+[[phases.tasks]]
+name = "Verify the push and close the ticket"
+description = "Confirm main is pushed before the ticket closes."
+ai_description = "Verify that git rev-list --count origin/main..main is 0 after a fetch, so every commit of the ticket is on the remote. If not, report FAILED naming what is unpushed and do not close the ticket."
+actor = "agent"
+max_attempts = 0
+order = 3
+model = "haiku"
