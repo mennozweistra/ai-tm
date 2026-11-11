@@ -26,7 +26,8 @@ final class TicketSetCommand extends BaseCommand
             ->addOption('ai-description', null, InputOption::VALUE_OPTIONAL)
             ->addOption('status', null, InputOption::VALUE_OPTIONAL)
             ->addOption('type', null, InputOption::VALUE_OPTIONAL)
-            ->addOption('priority', null, InputOption::VALUE_OPTIONAL);
+            ->addOption('priority', null, InputOption::VALUE_OPTIONAL)
+            ->addOption('status-comment', null, InputOption::VALUE_OPTIONAL);
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -40,6 +41,7 @@ final class TicketSetCommand extends BaseCommand
                 status: is_string($input->getOption('status')) ? $input->getOption('status') : null,
                 type: is_string($input->getOption('type')) ? $input->getOption('type') : null,
                 priority: $this->parsePriorityOption($input),
+                statusComment: is_string($input->getOption('status-comment')) ? $input->getOption('status-comment') : null,
             );
 
             return $this->success($output, $out);

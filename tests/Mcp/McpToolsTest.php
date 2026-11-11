@@ -234,6 +234,42 @@ final class McpToolsTest extends BaseMcpTest
     }
 
     #[Test]
+    public function it_sets_ticket_status_comment(): void
+    {
+        $this->projectTools->add(name: 'proj', path: '/tmp/proj');
+        $this->ticketTools->add(project: 1, name: 't', template: self::SCAFFOLD_TEMPLATE);
+
+        $data = $this->data($this->ticketTools->set(ticket: 1, status_comment: 'waiting on the migration review'));
+
+        $this->assertSame('waiting on the migration review', $data['status_comment']);
+    }
+
+    #[Test]
+    public function it_leaves_ticket_status_comment_unchanged_when_omitted_on_set(): void
+    {
+        $this->projectTools->add(name: 'proj', path: '/tmp/proj');
+        $this->ticketTools->add(project: 1, name: 't', template: self::SCAFFOLD_TEMPLATE);
+        $this->ticketTools->set(ticket: 1, status_comment: 'waiting on the migration review');
+
+        $data = $this->data($this->ticketTools->set(ticket: 1, name: 'renamed'));
+
+        $this->assertSame('waiting on the migration review', $data['status_comment']);
+        $this->assertSame('renamed', $data['name']);
+    }
+
+    #[Test]
+    public function it_clears_ticket_status_comment_with_empty_string(): void
+    {
+        $this->projectTools->add(name: 'proj', path: '/tmp/proj');
+        $this->ticketTools->add(project: 1, name: 't', template: self::SCAFFOLD_TEMPLATE);
+        $this->ticketTools->set(ticket: 1, status_comment: 'waiting on the migration review');
+
+        $data = $this->data($this->ticketTools->set(ticket: 1, status_comment: ''));
+
+        $this->assertSame('', $data['status_comment']);
+    }
+
+    #[Test]
     public function it_shows_config(): void
     {
         $result = $this->configTools->list();
