@@ -11,13 +11,13 @@
             "version": "dev-main",
             "source": {
                 "type": "git",
-                "url": "git@github.com:mennozweistra/ai-lib.git",
-                "reference": "7646d71d958689541599c499524b8dc78cef677a"
+                "url": "https://github.com/mennozweistra/ai-lib.git",
+                "reference": "083da64a8109d44fa428c8449627443939c8a388"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mennozweistra/ai-lib/zipball/7646d71d958689541599c499524b8dc78cef677a",
-                "reference": "7646d71d958689541599c499524b8dc78cef677a",
+                "url": "https://api.github.com/repos/mennozweistra/ai-lib/zipball/083da64a8109d44fa428c8449627443939c8a388",
+                "reference": "083da64a8109d44fa428c8449627443939c8a388",
                 "shasum": ""
             },
             "require": {
@@ -70,8 +70,15 @@
                     "rector process --dry-run"
                 ]
             },
+            "license": [
+                "MIT"
+            ],
             "description": "Shared library for the ai-toolset — the data plane and central code consumed by workflow managers and the dashboard",
-            "time": "2026-08-13T19:18:15+00:00"
+            "support": {
+                "source": "https://github.com/mennozweistra/ai-lib/tree/main",
+                "issues": "https://github.com/mennozweistra/ai-lib/issues"
+            },
+            "time": "2026-11-11T10:33:39+00:00"
         },
         {
             "name": "cakephp/chronos",
@@ -6747,5 +6754,5 @@
         "ext-intl": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.9.0"
 }
