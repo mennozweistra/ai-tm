@@ -544,7 +544,7 @@ The main agent re-fetches each phase (`tm_phase_show`, `deep: true`) for an auth
 
 Immediately before dispatch, for an agent-actor task whose `model` is null: the main agent picks one itself — the cheapest model capable of the task, judged from the task's own text (§4.2a of `ai-toolset-docs`'s `grind-and-templates.md`) — and writes it back with `tm_task_set` before dispatching, so it is not re-decided on a later run.
 
-For an **ordinary phase** (`max_attempts` 0 or absent), this walk runs once, top to bottom. A task that ends `failed` is recorded and stops the current ticket — later tasks in the ticket are not dispatched, since they may depend on the failed one; the run moves on to the next requested ticket, if any (§14.7). For a **budgeted phase**, this same walk is what one pass consists of — see §14.4.
+For an **ordinary phase** (`max_attempts` 0 or absent), this walk runs once, top to bottom. A task that ends `failed` is recorded, and the orchestrator judges whether the failure is a reason to stop. A failure the ticket's change did not cause (for example a test that also fails on the base branch), or an environment problem that does not block the remaining tasks, sets the task to `review`, stores an `ask` question and the walk continues. Any other failure stops the current ticket — later tasks in the ticket are not dispatched, since they may depend on the failed one; the run moves on to the next requested ticket, if any (§14.7). For a **budgeted phase**, this same walk is what one pass consists of — see §14.4.
 
 ### 14.4 The self-fixing pass (budgeted phases)
 
