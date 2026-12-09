@@ -1,0 +1,145 @@
+description = "Template for an ADR ticket in Basebuilder. The ticket decides one architecture decision, writes it as an ADR in basebuilder-stack/docs/architecture/decisions/, brings the other documentation in line with it, and proposes the work that results from it."
+ai_description = "Work the phases in order: Discovery, Setup, Writing, Review, Finish. The ticket changes documentation only. Code changes that follow from the ADR are proposed as Jira tickets in the Finish phase, not done here. The branch is feature/adr-NNNN-SLUG in basebuilder-stack, also for a ticket with a Jira key. Agents do not assign reviewers, and merge only on the author's explicit instruction."
+
+[[phases]]
+name = "Discovery"
+description = "Work out what the ADR decides. The result is the question it answers, its scope, the decision with its reasons and rejected alternatives, and an approved opening summary."
+ai_description = "Run the tasks in order. Write no ADR text in this phase except the opening summary in the last task. Record the outcome of each task in its result, so the Writing phase can draft from tm alone."
+order = 1
+max_attempts = 0
+
+[[phases.tasks]]
+name = "Agree on the question and the scope"
+description = "State the question the ADR answers, and what it does not decide. The author leads; the agent writes it down."
+ai_description = "Write the question and the out-of-scope list in this task's result."
+actor = "human"
+max_attempts = 0
+order = 1
+model = "opus"
+
+[[phases.tasks]]
+name = "Run a grill session to settle the decision"
+description = "The agent asks questions, each with a recommended answer, until the decision, its reasons and the rejected alternatives are clear."
+ai_description = "Call tm_grill with the ticket id and follow the protocol it returns. Record the decision, the reasons and the rejected alternatives (each with the reason it lost) in this task's result."
+actor = "agent"
+max_attempts = 0
+order = 2
+model = "sonnet"
+
+[[phases.tasks]]
+name = "Agree on the opening summary"
+description = "Write the opening of the ADR first. It eases the reader into the problem and makes the decision clear at a high level, without details. The author approves it before the rest is written."
+ai_description = "Draft the opening summary in conversation and let the author correct it. There is no length limit: the test is that a reader without context understands the problem and the decision. Store the approved text in this task's result."
+actor = "human"
+max_attempts = 0
+order = 3
+model = "opus"
+
+[[phases]]
+name = "Setup"
+description = "Choose the ADR number, and create the branch and the ticket workspace."
+ai_description = "The branch is feature/adr-NNNN-SLUG in basebuilder-stack, also for a ticket with a Jira key. The ticket directory is tickets/feature/adr-NNNN-SLUG/ with a worktree of basebuilder-stack in workspace/. Push the branch at once and check that it tracks itself, not master."
+order = 2
+max_attempts = 0
+
+[[phases.tasks]]
+name = "Choose the ADR number"
+description = "Take the next ADR number that is free on master and on every open ADR branch."
+ai_description = "git fetch, then list docs/architecture/decisions/ on origin/master and the remote branches named feature/adr-*. The number goes into the branch name, the file name and the ADR title."
+actor = "agent"
+max_attempts = 0
+order = 1
+model = "haiku"
+
+[[phases.tasks]]
+name = "Create the branch and the ticket workspace"
+description = "Create the ticket directory, the brief and a worktree of basebuilder-stack on the ADR branch, and push the branch."
+ai_description = "Follow Worktree Setup in basebuilder-workflow.md, based on origin/master. Copy brief-template.md to BRIEF.md and fill in the prose sections."
+actor = "agent"
+max_attempts = 0
+order = 2
+model = "haiku"
+
+[[phases]]
+name = "Writing"
+description = "Write the ADR from the template, starting with the approved opening summary, and bring the other documentation in line with it. The ADR stays at a high level: intent and reasons first, few details."
+ai_description = "The ADR is docs/architecture/decisions/NNNN-SLUG.md, copied from template.md, with status Proposed. Draft only from the Discovery task results. Code names appear only as anchors or links, never as the explanation. Commit on the ADR branch."
+order = 3
+max_attempts = 0
+
+[[phases.tasks]]
+name = "Draft the ADR"
+description = "Write the full ADR from the template and the Discovery results."
+ai_description = "Copy template.md to NNNN-SLUG.md. Use the approved opening summary word for word. Each decision is a rule plus why. Each rejected alternative says why it lost. If a writing skill for ADRs is available, load it first."
+actor = "agent"
+max_attempts = 0
+order = 1
+model = "opus"
+
+[[phases.tasks]]
+name = "Bring the documentation in line with the ADR"
+description = "Find every document that the decision affects and update it. Commit on the ADR branch."
+ai_description = "Search basebuilder-stack/docs and the AGENTS.md files for text that contradicts or should point to the ADR. Change documentation only; code changes are follow-up work. Text in other documents points to the ADR instead of repeating its reasons. List each changed file and the reason in this task's result."
+actor = "agent"
+max_attempts = 0
+order = 2
+model = "sonnet"
+
+[[phases]]
+name = "Review"
+description = "The author reviews the ADR, then a colleague reviews it in a pull request. On approval the ADR status becomes Accepted."
+ai_description = "The pull request goes from the ADR branch to master in basebuilder-stack. Review comments become changes on the branch; push after each round."
+order = 4
+max_attempts = 0
+
+[[phases.tasks]]
+name = "Author review"
+description = "The author reviews the ADR and the documentation changes before the pull request opens."
+ai_description = "Apply each correction to the files and commit on the ADR branch."
+actor = "human"
+max_attempts = 0
+order = 1
+model = "opus"
+
+[[phases.tasks]]
+name = "Open the pull request"
+description = "Push the branch and open a pull request to master."
+ai_description = "Show the author the pull request title and description before creating it. Bitbucket, via the bitbucket MCP tools. Do not assign reviewers; the humans do that."
+actor = "agent"
+max_attempts = 0
+order = 2
+model = "haiku"
+
+[[phases.tasks]]
+name = "Colleague review"
+description = "A colleague reads the ADR and approves it or asks for changes. On approval, the status in the ADR becomes Accepted."
+ai_description = "Each requested change is a commit on the branch. A change to the decision itself goes back to Discovery with the author."
+actor = "human"
+max_attempts = 0
+order = 3
+model = "opus"
+
+[[phases]]
+name = "Finish"
+description = "Merge the approved pull request into master, and propose the work that results from the ADR as Jira tickets."
+ai_description = "An agent merges only on the author's explicit instruction. The follow-up work is proposed, not done in this ticket."
+order = 5
+max_attempts = 0
+
+[[phases.tasks]]
+name = "Merge the pull request into master"
+description = "Merge after approval, on the author's instruction."
+ai_description = "Merge only when the author says so in conversation. Afterwards remove the worktree."
+actor = "human"
+max_attempts = 0
+order = 1
+model = "haiku"
+
+[[phases.tasks]]
+name = "Propose the follow-up work"
+description = "Write the work that results from the ADR as proposed Jira tickets for the author."
+ai_description = "Write each proposal as a title plus a short description in this task's result. The author files them in Jira; agents do not create Jira tickets."
+actor = "agent"
+max_attempts = 0
+order = 2
+model = "sonnet"
