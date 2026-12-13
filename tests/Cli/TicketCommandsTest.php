@@ -284,4 +284,41 @@ final class TicketCommandsTest extends BaseCliTest
         $this->assertSame('bugfix', $data['type']);
         $this->assertSame('pending', $data['status']);
     }
+
+    #[Test]
+    public function it_sets_ticket_status_comment(): void
+    {
+        $projectId = $this->addProject();
+        $this->ok('ticket:add', ['--template' => self::SCAFFOLD_TEMPLATE, '--project' => (string) $projectId, '--name' => 't']);
+
+        $data = $this->ok('ticket:set', ['--ticket' => '1', '--status-comment' => 'waiting on the migration review']);
+        $this->assertSame('waiting on the migration review', $data['status_comment']);
+
+        $shown = $this->ok('ticket:show', ['--ticket' => '1']);
+        $this->assertSame('waiting on the migration review', $shown['status_comment']);
+    }
+
+    #[Test]
+    public function it_leaves_ticket_status_comment_unchanged_when_omitted_on_set(): void
+    {
+        $projectId = $this->addProject();
+        $this->ok('ticket:add', ['--template' => self::SCAFFOLD_TEMPLATE, '--project' => (string) $projectId, '--name' => 't']);
+        $this->ok('ticket:set', ['--ticket' => '1', '--status-comment' => 'waiting on the migration review']);
+
+        $data = $this->ok('ticket:set', ['--ticket' => '1', '--status' => 'active']);
+
+        $this->assertSame('waiting on the migration review', $data['status_comment']);
+    }
+
+    #[Test]
+    public function it_clears_ticket_status_comment_with_empty_string(): void
+    {
+        $projectId = $this->addProject();
+        $this->ok('ticket:add', ['--template' => self::SCAFFOLD_TEMPLATE, '--project' => (string) $projectId, '--name' => 't']);
+        $this->ok('ticket:set', ['--ticket' => '1', '--status-comment' => 'waiting on the migration review']);
+
+        $data = $this->ok('ticket:set', ['--ticket' => '1', '--status-comment' => '']);
+
+        $this->assertSame('', $data['status_comment']);
+    }
 }

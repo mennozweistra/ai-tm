@@ -187,7 +187,7 @@ tm ticket show --ticket <id> [--deep] [--outline] [--human]
 ### 3.4 `tm ticket set`
 
 ```
-tm ticket set --ticket <id> [--name "..."] [--description "..."] [--ai-description "..."] [--status <s>]
+tm ticket set --ticket <id> [--name "..."] [--description "..."] [--ai-description "..."] [--status <s>] [--priority <n>] [--status-comment "..."]
 ```
 
 Multiple field flags are applied transactionally.
@@ -615,7 +615,7 @@ Status transitions appear in `--deep` output only — there is no dedicated `tra
 
 | Node | Fields kept | Fields omitted |
 |---|---|---|
-| Ticket | `id`, `project_id`, `name`, `type`, `status`, `priority`, `description`, `ai_description`, `created_at`, `updated_at`, `archived_at`, `phases`, `requirements` | `logs`, `transitions` |
+| Ticket | `id`, `project_id`, `name`, `type`, `status`, `priority`, `status_comment`, `description`, `ai_description`, `created_at`, `updated_at`, `archived_at`, `phases`, `requirements` | `logs`, `transitions` |
 | Phase | `id`, `ticket_id`, `name`, `status`, `order`, `max_attempts`, `attempts`, `created_at`, `updated_at`, `archived_at`, `tasks` | `description`, `ai_description`, `logs`, `transitions` |
 | Task | `id`, `phase_id`, `name`, `status`, `actor`, `order`, `max_attempts`, `attempts`, `created_at`, `updated_at`, `archived_at` | `description`, `ai_description`, `result`, `ai_result`, `logs`, `transitions` |
 | Requirement | `id`, `ticket_id`, `name`, `verification`, `order` | `description`, `ai_description` (the entity has no timestamps to omit) |

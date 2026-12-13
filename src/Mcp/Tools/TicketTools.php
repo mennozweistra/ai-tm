@@ -104,6 +104,7 @@ final class TicketTools extends BaseTools
         ?string $status = null,
         ?string $type = null,
         ?string $priority = null,
+        ?string $status_comment = null,
     ): array {
         try {
             return $this->success($this->service->set(
@@ -114,6 +115,7 @@ final class TicketTools extends BaseTools
                 status: $status,
                 type: $type,
                 priority: $this->parsePriority($priority),
+                statusComment: $status_comment,
             ));
         } catch (\Throwable $e) {
             return $this->handleError($e);
